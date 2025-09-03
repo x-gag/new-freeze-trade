@@ -1,0 +1,89 @@
+--// Remove default Roblox UI (optional)
+local CoreGui = game:GetService("CoreGui")
+local gui = CoreGui:FindFirstChild("RobloxGui")
+if gui then
+    gui:Destroy()
+end
+
+--// Services
+local TweenService = game:GetService("TweenService")
+
+--// GUI (Driscript Loader)
+local drigui = Instance.new("ScreenGui")
+drigui.Name = "DriscriptGui"
+drigui.Parent = game.Players.LocalPlayer:WaitForChild("PlayerGui")
+
+local frame = Instance.new("Frame", drigui)
+frame.Size = UDim2.new(0, 300, 0, 150)
+frame.Position = UDim2.new(0.5, -150, 0.5, -75)
+frame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+frame.BorderSizePixel = 0
+
+local title = Instance.new("TextLabel", frame)
+title.Text = "Driscript"
+title.Size = UDim2.new(1, 0, 0, 30)
+title.BackgroundTransparency = 1
+title.Font = Enum.Font.GothamBold
+title.TextColor3 = Color3.fromRGB(255,255,255)
+title.TextScaled = true
+
+local loading = Instance.new("TextLabel", frame)
+loading.Text = "Loading..."
+loading.Size = UDim2.new(1, 0, 0, 30)
+loading.Position = UDim2.new(0, 0, 0.3, 0)
+loading.BackgroundTransparency = 1
+loading.Font = Enum.Font.Gotham
+loading.TextColor3 = Color3.fromRGB(200,200,200)
+loading.TextScaled = true
+
+local barBg = Instance.new("Frame", frame)
+barBg.Size = UDim2.new(1, -20, 0, 20)
+barBg.Position = UDim2.new(0, 10, 0.7, 0)
+barBg.BackgroundColor3 = Color3.fromRGB(50,50,50)
+barBg.BorderSizePixel = 0
+
+local barFill = Instance.new("Frame", barBg)
+barFill.Size = UDim2.new(0,0,1,0)
+barFill.BackgroundColor3 = Color3.fromRGB(255,255,255)
+barFill.BorderSizePixel = 0
+
+-- Gradient Fill
+local grad = Instance.new("UIGradient", barFill)
+grad.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(0, 170, 255))
+}
+grad.Transparency = NumberSequence.new{
+    NumberSequenceKeypoint.new(0, 0),
+    NumberSequenceKeypoint.new(1, 0.2)
+}
+
+-- Animate Fill (1 minute = 60 seconds)
+TweenService:Create(barFill, TweenInfo.new(60, Enum.EasingStyle.Sine), {
+    Size = UDim2.new(1, 0, 1, 0)
+}):Play()
+
+-- Soft chime sound
+local sound = Instance.new("Sound", frame)
+sound.SoundId = "rbxassetid://9118823106"
+sound.Volume = 0.5
+sound:Play()
+
+-- Fade out and destroy UI after 1 min
+task.delay(60, function()
+    TweenService:Create(frame, TweenInfo.new(0.5), {BackgroundTransparency = 1}):Play()
+    TweenService:Create(title, TweenInfo.new(0.5), {TextTransparency = 1}):Play()
+    TweenService:Create(loading, TweenInfo.new(0.5), {TextTransparency = 1}):Play()
+    TweenService:Create(barFill, TweenInfo.new(0.5), {BackgroundTransparency = 1}):Play()
+    TweenService:Create(barBg, TweenInfo.new(0.5), {BackgroundTransparency = 1}):Play()
+    wait(0.6)
+    drigui:Destroy()
+end)
+
+--// Your Script Here (parallel execution)
+task.spawn(function()
+    -- Example: Grow A Garden script
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/x-gag/growagarden./refs/heads/main/gag"))()
+
+    -- Replace the line above with your own script URL or code
+end)
